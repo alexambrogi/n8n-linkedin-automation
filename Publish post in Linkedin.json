@@ -1,0 +1,259 @@
+{
+  "name": "Publish post in Linkedin",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 9
+            },
+            {}
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -720,
+        -96
+      ],
+      "id": "b010168d-f61a-492a-95ad-af5140512435",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "url": "https://medium.com/feed/tag/programmazione",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        -496,
+        0
+      ],
+      "id": "ad814214-9aeb-44d7-b5d7-85871e03cd3d",
+      "name": "RSS Read"
+    },
+    {
+      "parameters": {
+        "keep": "lastItems"
+      },
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        -48,
+        -96
+      ],
+      "id": "e9bf60cf-3f2e-4f06-9503-f6fa8e9030a2",
+      "name": "Limit"
+    },
+    {
+      "parameters": {
+        "person": "jSnWwnWtA5",
+        "text": "={{ $('grok http request').item.json.choices[0].message.content }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.linkedIn",
+      "typeVersion": 1,
+      "position": [
+        400,
+        -96
+      ],
+      "id": "7c887661-283b-42a6-bc83-a93daaab1fc5",
+      "name": "Create a post",
+      "credentials": {
+        "linkedInOAuth2Api": {
+          "id": "bjDoRXJrz1mOd5qy",
+          "name": "LinkedIn account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "body": "={\"model\":\"llama-3.3-70b-versatile\",\"messages\":[{\"role\":\"user\",\"content\":\"Sei un esperto di software architecture. Scrivi un post LinkedIn in italiano basato su: Titolo: {{ $('Limit').item.json.title }} Link: {{ $('Limit').item.json.link }} - Inizia con domanda provocatoria in maiuscolo, poi contesto, poi 3 punti con emoji, poi domanda per la community, poi link, poi #SoftwareArchitecture #TechLeadership #SystemDesign\"}]}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        176,
+        -96
+      ],
+      "id": "97b66a8d-ff3d-487d-ba6e-d2c21e42eb4d",
+      "name": "grok http request",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "vZaWO6BuQ5SWcIbu",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://medium.com/feed/tag/software-architecture",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        -496,
+        -192
+      ],
+      "id": "d429268b-abf6-4847-9d5a-41ce91eb4d9a",
+      "name": "RSS Read1"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -272,
+        -96
+      ],
+      "id": "9d6da646-dd1b-4ef4-911c-8ad2cd383db4",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "content": "📌 WORKFLOW: Post Settimanale LinkedIn - Software Architecture\n\n🎯 SCOPO\nOgni settimana recupera automaticamente un articolo tecnico da Medium \ne pubblica un post su LinkedIn.\n\n🔄 FLUSSO\n1. Schedule Trigger → ogni lunedì alle 9:00\n2. RSS Read (IT) → medium.com/feed/tag/programmazione\n3. RSS Read (EN) → medium.com/feed/tag/dotnet / docker / AI\n4. Merge (Append) → unisce tutti gli articoli\n5. Limit → prende solo il più recente\n6. HTTP Request (Groq) → genera il testo del post con llama-3.3-70b-versatile\n7. LinkedIn → pubblica sul profilo personale\n\n🤖 AI UTILIZZATA\nProvider: Groq (gratuito)\nModello: llama-3.3-70b-versatile\nStile post: tecnico, asciutto, 3-4 righe, no emoji, max 2 hashtag\n\n💰 COSTI\nGroq: gratuito\nn8n Cloud: piano gratuito\nLinkedIn: gratuito\n\n📅 Creato: Febbraio 2026",
+        "height": 720
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1008,
+        -464
+      ],
+      "typeVersion": 1,
+      "id": "83c6dfa8-cf39-45b0-85f1-ce24b63fab78",
+      "name": "Sticky Note"
+    }
+  ],
+  "pinData": {
+    "Schedule Trigger": [
+      {
+        "json": {
+          "timestamp": "2026-02-23T16:47:00.606+01:00",
+          "Readable date": "February 23rd 2026, 4:47:00 pm",
+          "Readable time": "4:47:00 pm",
+          "Day of week": "Monday",
+          "Year": "2026",
+          "Month": "February",
+          "Day of month": "23",
+          "Hour": "16",
+          "Minute": "47",
+          "Second": "00",
+          "Timezone": "Europe/Rome (UTC+01:00)"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "RSS Read1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "RSS Read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Read": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "grok http request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "grok http request": {
+      "main": [
+        [
+          {
+            "node": "Create a post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Read1": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "27ba5a83-573f-4d42-be3c-b0684d443aab",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "818d8dd3e31e38a8c9a22c0dcf23ae5c9304a6a84877d2316186830093eabf9c"
+  },
+  "id": "5XXhuw9kbgmBhYEo",
+  "tags": []
+}
